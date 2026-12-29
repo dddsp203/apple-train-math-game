@@ -278,6 +278,36 @@
         <span><span class="tname">混合大挑战</span><div class="tdesc">加法减法一起上，勇敢小司机</div></span>
         <span class="tstub">车票<br>10 站</span>
       </button>
+      <button class="ticket" data-mode="add20" style="background:linear-gradient(120deg,#e8503a,#f59a23)">
+        <span class="ticon">20</span>
+        <span><span class="tname">20 以内加法</span><div class="tdesc">进位加法，凑十法帮忙</div></span>
+        <span class="tstub">车票<br>10 站</span>
+      </button>
+      <button class="ticket" data-mode="sub20" style="background:linear-gradient(120deg,#8e6cc8,#2f80ed)">
+        <span class="ticon">20</span>
+        <span><span class="tname">20 以内减法</span><div class="tdesc">退位减法，破十法帮忙</div></span>
+        <span class="tstub">车票<br>10 站</span>
+      </button>
+      <button class="ticket" data-mode="fill" style="background:linear-gradient(120deg,#20c997,#2f9e6e)">
+        <span class="ticon">？</span>
+        <span><span class="tname">填空小侦探</span><div class="tdesc">方框里藏着几？想一想</div></span>
+        <span class="tstub">车票<br>10 站</span>
+      </button>
+      <button class="ticket" data-mode="compare" style="background:linear-gradient(120deg,#ef7aa8,#8e6cc8)">
+        <span class="ticon">&gt;</span>
+        <span><span class="tname">比大小</span><div class="tdesc">谁大谁小，鳄鱼嘴巴张向大数</div></span>
+        <span class="tstub">车票<br>10 站</span>
+      </button>
+      <button class="ticket" data-mode="seq" style="background:linear-gradient(120deg,#f59a23,#e8503a)">
+        <span class="ticon">…</span>
+        <span><span class="tname">找规律</span><div class="tdesc">数列排队，下一个是几</div></span>
+        <span class="tstub">车票<br>10 站</span>
+      </button>
+      <button class="ticket" data-mode="chain" style="background:linear-gradient(120deg,#2f80ed,#20c997)">
+        <span class="ticon" style="font-size:18px">＋＋</span>
+        <span><span class="tname">连加连减</span><div class="tdesc">三个数一起算，一步一步来</div></span>
+        <span class="tstub">车票<br>10 站</span>
+      </button>
     </div>
     <p class="home-note">答错了没关系，再数一遍就好，不扣分、不用赶时间。</p>
   </section>
@@ -400,26 +430,54 @@
   /* ---------- 题目生成：10 以内 ---------- */
   function rand(min, max){ return min + Math.floor(Math.random() * (max - min + 1)); }
   function makeQuestion(mode, lastKey){
-    var q, tries = 0;
+    var q, tries = 0, maxAns = 20;
     do {
       var type = mode === "mix" ? (Math.random() < 0.5 ? "add" : "sub") : mode;
       if (type === "add") {
         var a = rand(1, 8), b = rand(1, 10 - a);
-        q = { type: type, a: a, b: b, answer: a + b };
-      } else {
+        q = { type: type, a: a, b: b, answer: a + b }; maxAns = 10;
+      } else if (type === "sub") {
         var a2 = rand(2, 10), b2 = rand(1, a2 - 1);
-        q = { type: type, a: a2, b: b2, answer: a2 - b2 };
+        q = { type: type, a: a2, b: b2, answer: a2 - b2 }; maxAns = 10;
+      } else if (type === "add20") {
+        var a3 = rand(6, 9), b3 = rand(11 - a3, 9);
+        q = { type: "add", a: a3, b: b3, answer: a3 + b3,
+              tip: "凑十法：" + a3 + " 加 " + (10 - a3) + " 凑成 10，再加 " + (b3 - (10 - a3)) };
+      } else if (type === "sub20") {
+        var a4 = rand(11, 18), b4 = rand(a4 - 9, 9);
+        q = { type: "sub", a: a4, b: b4, answer: a4 - b4,
+              tip: "破十法：10 减 " + b4 + " 等于 " + (10 - b4) + "，再加 " + (a4 - 10) };
+      } else if (type === "fill") {
+        var sum = rand(6, 15), part = rand(2, sum - 2);
+        if (Math.random() < 0.5) q = { type: "fill", a: part, b: sum, answer: sum - part, blankFirst: true };
+        else q = { type: "fill", a: part, b: sum, answer: sum - part, blankFirst: false };
+        q.tip = "想一想：" + part + " 加几等于 " + sum + "？";
+      } else if (type === "compare") {
+        var x = rand(3, 20), y = rand(3, 20);
+        if (y === x) y = x + 1;
+        q = { type: "compare", a: x, b: y, answer: x > y ? ">" : "<", textOptions: [">", "<", "="] };
+        q.tip = "鳄鱼嘴巴张向大数哦";
+      } else if (type === "seq") {
+        var start = rand(1, 8), step = [1, 2, 2, 3, 5][rand(0, 4)];
+        var seq = [start, start + step, start + 2 * step, start + 3 * step];
+        q = { type: "seq", a: seq[0], b: step, answer: start + 4 * step, seq: seq };
+        q.tip = "每次多 " + step + "，下一个是几？";
+      } else if (type === "chain") {
+        var c1 = rand(2, 8), c2 = rand(1, 6), c3 = rand(1, 5);
+        if (Math.random() < 0.5) q = { type: "chain", a: c1, b: c2, c: c3, op1: "+", op2: "+", answer: c1 + c2 + c3 };
+        else { var tot = c1 + c2; q = { type: "chain", a: tot, b: c2, c: c3, op1: "-", op2: "-", answer: tot - c2 - c3 }; }
+        q.tip = "先算前两个，再算第三个";
       }
       tries++;
     } while (tries < 20 && (q.type + q.a + "-" + q.b) === lastKey);
-    /* 3 个选项：正确答案 + 两个相近的数 */
+    if (q.textOptions) { q.options = q.textOptions; return q; }
     var opts = [q.answer];
     var offsets = [-2, -1, 1, 2, 3, -3].sort(function(){ return Math.random() - .5; });
     for (var i = 0; i < offsets.length && opts.length < 3; i++) {
       var v = q.answer + offsets[i];
-      if (v >= 0 && v <= 10 && opts.indexOf(v) === -1) opts.push(v);
+      if (v >= 0 && v <= maxAns + 5 && opts.indexOf(v) === -1) opts.push(v);
     }
-    while (opts.length < 3) { var r = rand(0, 10); if (opts.indexOf(r) === -1) opts.push(r); }
+    while (opts.length < 3) { var r = rand(0, maxAns); if (opts.indexOf(r) === -1) opts.push(r); }
     q.options = opts.sort(function(){ return Math.random() - .5; });
     return q;
   }
@@ -509,10 +567,26 @@
     qCount.textContent = "第 " + (idx + 1) + " / " + TOTAL + " 站";
     speech.className = "speech";
     speech.textContent = idx === 0 ? "小兔子出发啦，数一数吧！" : "到下一站啦，继续数一数！";
-    equationEl.innerHTML = current.a + '<span class="op">' +
-      (current.type === "add" ? "＋" : "－") + "</span>" + current.b +
-      '<span class="op">＝</span><span class="blank" id="blank">？</span>';
-    countHint.textContent = current.type === "add"
+    var BL = '<span class="blank" id="blank">？</span>';
+    if (current.type === "fill") {
+      equationEl.innerHTML = current.blankFirst
+        ? BL + '<span class="op">＋</span>' + current.a + '<span class="op">＝</span>' + current.b
+        : current.a + '<span class="op">＋</span>' + BL + '<span class="op">＝</span>' + current.b;
+    } else if (current.type === "compare") {
+      equationEl.innerHTML = current.a + ' <span class="blank" id="blank">？</span> ' + current.b;
+    } else if (current.type === "seq") {
+      equationEl.innerHTML = current.seq.join('<span class="op">，</span>') + '<span class="op">，</span>' + BL;
+    } else if (current.type === "chain") {
+      equationEl.innerHTML = current.a + '<span class="op">' + (current.op1 === "+" ? "＋" : "－") + '</span>' +
+        current.b + '<span class="op">' + (current.op2 === "+" ? "＋" : "－") + '</span>' + current.c +
+        '<span class="op">＝</span>' + BL;
+    } else {
+      equationEl.innerHTML = current.a + '<span class="op">' +
+        (current.type === "add" ? "＋" : "－") + "</span>" + current.b +
+        '<span class="op">＝</span>' + BL;
+    }
+    countHint.textContent = current.tip ? current.tip
+      : current.type === "add"
       ? "数一数，一共有几个" + item.name + "？"
       : "划掉的" + item.name + "不要数，还剩几个？";
 
@@ -528,7 +602,9 @@
       }
       return g;
     }
-    if (current.type === "add") {
+    if (current.type !== "add" && current.type !== "sub") {
+      /* 新玩法不画图示，靠想一想 */
+    } else if (current.type === "add") {
       groupsEl.appendChild(group(current.a, null));
       var plus = document.createElement("span"); plus.className = "plus"; plus.textContent = "＋";
       groupsEl.appendChild(plus);
