@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>拼音小火车 · 声母韵母学拼音</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#bfe8ff 0%,#e8f9ff 55%,#fff6d9 100%);min-height:100vh;color:#333}
+  .wrap{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+  h1{text-align:center;font-size:30px;margin:10px 0 2px;color:#e05a2b}
+  .sub{text-align:center;color:#5a7a8a;font-size:15px;margin-bottom:16px}
+  .bunny{text-align:center;font-size:56px;line-height:1}
+  .modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}
+  .mode{border:none;border-radius:18px;padding:16px 6px;font-size:18px;font-weight:700;color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+  .mode:active{transform:translateY(2px);box-shadow:none}
+  .m1{background:#ff8a3d}.m2{background:#2bb3a3}.m3{background:#7a5fd0}
+  .mode small{display:block;font-size:12px;font-weight:400;margin-top:4px;opacity:.92}
+  .panel{background:rgba(255,255,255,.92);border-radius:22px;padding:18px 14px;box-shadow:0 6px 20px rgba(80,120,150,.18)}
+  .tabs{display:flex;gap:10px;margin-bottom:14px}
+  .tab{flex:1;border:3px solid #ffd9a8;background:#fff7ec;border-radius:14px;padding:10px;font-size:18px;font-weight:700;cursor:pointer;color:#a35a12}
+  .tab.on{background:#ff8a3d;border-color:#ff8a3d;color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .card{border:none;border-radius:16px;padding:14px 2px 10px;font-size:30px;font-weight:700;cursor:pointer;color:#2b4a5a;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  .card:active{transform:scale(.95)}
+  .card .ex{display:block;font-size:13px;font-weight:400;color:#7a8a92;margin-top:3px}
+  .c0{background:#ffe3c2}.c1{background:#d8f3dc}.c2{background:#dbeafe}.c3{background:#fde2e4}.c4{background:#fff3b0}.c5{background:#e5dbff}
+  .big{text-align:center;font-size:84px;font-weight:800;color:#e05a2b;margin:6px 0;line-height:1.15}
+  .hint{text-align:center;font-size:17px;color:#5a7a8a;margin:4px 0 14px}
+  .sound{display:block;margin:0 auto 16px;border:none;background:#2bb3a3;color:#fff;font-size:20px;font-weight:700;border-radius:999px;padding:14px 34px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+  .sound:active{transform:translateY(2px);box-shadow:none}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .opt{border:3px solid #cfe8f2;background:#f4fbff;border-radius:18px;padding:20px 4px;font-size:40px;font-weight:800;cursor:pointer;color:#2b4a5a}
+  .opt.right{background:#d8f3dc;border-color:#2bb3a3}
+  .opt.wrong{background:#fde2e4;border-color:#ef6f6c;animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .bar{display:flex;justify-content:space-between;align-items:center;font-size:16px;color:#5a7a8a;margin-bottom:8px}
+  .stars{font-size:20px;letter-spacing:2px}
+  .msg{text-align:center;font-size:19px;font-weight:700;min-height:28px;margin-top:14px;color:#2b8a3e}
+  .next{display:none;margin:14px auto 0;border:none;background:#ff8a3d;color:#fff;font-size:19px;font-weight:700;border-radius:999px;padding:13px 38px;cursor:pointer}
+  .spell{text-align:center;font-size:44px;font-weight:800;color:#2b4a5a;margin:10px 0}
+  .spell .plus{color:#b0bec5;margin:0 6px}
+  .spell .res{color:#e05a2b}
+  .word{text-align:center;font-size:56px;margin:2px 0}
+  .foot{text-align:center;color:#93a7b1;font-size:13px;margin-top:18px}
+  .confetti{position:fixed;top:-10px;font-size:22px;pointer-events:none;animation:fall 1.6s ease-in forwards;z-index:9}
+  @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.7}}
+  @media (prefers-reduced-motion:reduce){.confetti{display:none}.opt.wrong{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bunny">🐰🚂</div>
+  <h1>拼音小火车</h1>
+  <div class="sub">声母 23 个 · 韵母 24 个，点一点就发音</div>
+  <div class="modes">
+    <button class="mode m1" onclick="show('learn')">认一认<small>点卡片听发音</small></button>
+    <button class="mode m2" onclick="startQuiz()">听一听<small>听声音选拼音</small></button>
+    <button class="mode m3" onclick="startSpell()">拼一拼<small>声母韵母拼读</small></button>
+  </div>
+  <div class="panel" id="panel"></div>
+  <div class="foot">发音用手机自带语音，第一次点卡片时请打开声音 🔊</div>
+</div>
+<script>
+// [拼音, 发音用字, 例字]
+var SHENGMU=[
+["b","波","爸"],["p","坡","跑"],["m","摸","妈"],["f","佛","飞"],
+["d","得","大"],["t","特","他"],["n","呢","你"],["l","勒","乐"],
+["g","哥","歌"],["k","科","看"],["h","喝","好"],["j","鸡","家"],
+["q","七","去"],["x","西","小"],["zh","知","中"],["ch","吃","车"],
+["sh","师","水"],["r","日","人"],["z","资","在"],["c","雌","草"],
+["s","丝","三"],["y","衣","月"],["w","屋","我"]];
+var YUNMU=[
+["a","啊","阿姨"],["o","哦","公鸡喔喔"],["e","鹅","白鹅"],["i","衣","衣服"],
+["u","乌","乌龟"],["ü","鱼","小鱼"],["ai","爱","爱心"],["ei","诶","欸"],
+["ui","威","威风"],["ao","熬","棉袄"],["ou","欧","海鸥"],["iu","优","优秀"],
+["ie","耶","叶子"],["üe","月","月亮"],["er","耳","耳朵"],["an","安","安全"],
+["en","恩","摁"],["in","因","音乐"],["un","温","温暖"],["ün","晕","白云"],
+["ang","昂","太阳"],["eng","鞥","台灯"],["ing","英","老鹰"],["ong","翁","时钟"]];
+// [声母, 韵母, 拼读, 汉字, emoji]
+var SPELL=[
+["b","a","bā","八","8️⃣"],["m","a","mā","妈","👩"],["d","a","dà","大","🐘"],
+["t","a","tā","他","🧒"],["n","i","nǐ","你","👋"],["l","e","lè","乐","😄"],
+["g","e","gē","哥","👦"],["h","e","hé","河","🌊"],["j","i","jī","鸡","🐔"],
+["q","i","qī","七","7️⃣"],["x","i","xī","西","🍉"],["zh","u","zhū","猪","🐷"],
+["ch","e","chē","车","🚗"],["sh","u","shū","书","📖"],["r","en","rén","人","🚶"],
+["z","ai","zài","在","📍"],["c","ao","cǎo","草","🌱"],["s","an","sān","三","3️⃣"],
+["y","u","yú","鱼","🐟"],["w","o","wǒ","我","🙋"],["m","ao","māo","猫","🐱"],
+["g","ou","gǒu","狗","🐶"],["h","ua","huā","花","🌸"],["t","ian","tiān","天","☁️"]];
+var panel=document.getElementById('panel');
+var tab='s', quiz={n:0,score:0,ans:null,pool:[]}, spellIdx=0;
+
+function speak(text){
+  try{
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang='zh-CN'; u.rate=0.75; u.pitch=1.1;
+    var vs=speechSynthesis.getVoices();
+    for(var i=0;i<vs.length;i++){ if(vs[i].lang&&vs[i].lang.indexOf('zh')===0){u.voice=vs[i];break;} }
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){}
+}
+if('speechSynthesis' in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=function(){speechSynthesis.getVoices();}; }
+function ding(ok){
+  try{
+    var ctx=ding.ctx||(ding.ctx=new (window.AudioContext||window.webkitAudioContext)());
+    var o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    o.frequency.value=ok?880:330; o.type='sine';
+    g.gain.setValueAtTime(.18,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.35);
+    o.start();o.stop(ctx.currentTime+.36);
+  }catch(e){}
+}
+function confetti(){
+  var em=['⭐','🎉','🌸','🍎','🎈'];
+  for(var i=0;i<14;i++){
+    var s=document.createElement('span');s.className='confetti';
+    s.textContent=em[i%em.length];
+    s.style.left=(Math.random()*96)+'vw';
+    s.style.animationDelay=(Math.random()*.5)+'s';
+    document.body.appendChild(s);
+    setTimeout(function(el){return function(){el.remove();};}(s),2400);
+  }
+}
+function show(mode){
+  if(mode==='learn') renderLearn();
+}
+function renderLearn(){
+  var list = tab==='s'?SHENGMU:YUNMU;
+  var h='<div class="tabs">'
+    +'<button class="tab'+(tab==='s'?' on':'')+'" onclick="tab=\'s\';renderLearn()">声母 23 个</button>'
+    +'<button class="tab'+(tab==='y'?' on':'')+'" onclick="tab=\'y\';renderLearn()">韵母 24 个</button></div>'
+    +'<div class="hint">点一张卡片，听它怎么读，再跟着读一遍</div><div class="grid">';
+  list.forEach(function(it,i){
+    h+='<button class="card c'+(i%6)+'" onclick="speak(\''+it[1]+'\')">'+it[0]
+      +'<span class="ex">'+it[2]+'</span></button>';
+  });
+  panel.innerHTML=h+'</div>';
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function startQuiz(){
+  quiz={n:0,score:0,ans:null,pool:shuffle(SHENGMU.concat(YUNMU).slice())};
+  nextQuiz();
+}
+function nextQuiz(){
+  if(quiz.n>=10){
+    panel.innerHTML='<div class="big">🏁</div><div class="hint">到站啦！你得了 '+quiz.score+' 颗星星</div>'
+      +'<div class="stars" style="text-align:center">'+'⭐'.repeat(quiz.score)+'☆'.repeat(10-quiz.score)+'</div>'
+      +'<button class="next" style="display:block" onclick="startQuiz()">再玩一轮</button>';
+    if(quiz.score>=8) confetti();
+    speak('到站啦，你得了'+quiz.score+'颗星星');
+    return;
+  }
+  quiz.ans=quiz.pool[quiz.n];
+  var opts=[quiz.ans];
+  var rest=shuffle(SHENGMU.concat(YUNMU).filter(function(x){return x[0]!==quiz.ans[0];}));
+  opts=shuffle(opts.concat(rest.slice(0,3)));
+  var h='<div class="bar"><span>第 '+(quiz.n+1)+' / 10 站</span><span class="stars">'+'⭐'.repeat(quiz.score)+'</span></div>'
+    +'<div class="hint">听一听，是哪个拼音？</div>'
+    +'<button class="sound" onclick="speak(\''+quiz.ans[1]+'\')">🔊 再听一次</button><div class="opts">';
+  opts.forEach(function(it){
+    h+='<button class="opt" onclick="pick(this,\''+it[0]+'\')">'+it[0]+'</button>';
+  });
+  panel.innerHTML=h+'</div><div class="msg" id="msg"></div>'
+    +'<button class="next" id="nextBtn" onclick="quiz.n++;nextQuiz()">下一站 ➜</button>';
+  setTimeout(function(){speak(quiz.ans[1]);},350);
+}
+function pick(el,val){
+  var msg=document.getElementById('msg');
+  if(val===quiz.ans[0]){
+    if(el.classList.contains('right'))return;
+    el.classList.add('right'); ding(true); quiz.score++;
+    msg.textContent='答对啦！'+quiz.ans[0]+'，'+quiz.ans[2];
+    speak('答对啦，'+quiz.ans[1]);
+    document.getElementById('nextBtn').style.display='block';
+    var all=document.querySelectorAll('.opt');
+    all.forEach(function(o){o.disabled=true;});
+  }else{
+    el.classList.add('wrong'); ding(false);
+    msg.style.color='#e05a2b'; msg.textContent='再听一次，慢慢选';
+    speak(quiz.ans[1]);
+  }
+}
+function startSpell(){ spellIdx=0; renderSpell(); }
+function renderSpell(){
+  var it=SPELL[spellIdx%SPELL.length];
+  panel.innerHTML='<div class="bar"><span>拼一拼 '+(spellIdx%SPELL.length+1)+' / '+SPELL.length+'</span></div>'
+    +'<div class="word">'+it[4]+'</div>'
+    +'<div class="spell">'+it[0]+'<span class="plus">+</span>'+it[1]+'<span class="plus">=</span><span class="res">'+it[2]+'</span></div>'
+    +'<div class="hint">'+it[3]+'，'+it[2]+'</div>'
+    +'<button class="sound" onclick="speakSpell()">🔊 听拼读</button>'
+    +'<button class="next" style="display:block" onclick="spellIdx++;renderSpell()">下一个 ➜</button>';
+}
+function speakSpell(){
+  var it=SPELL[spellIdx%SPELL.length];
+  var s=SHENGMU.filter(function(x){return x[0]===it[0];})[0];
+  var y=YUNMU.filter(function(x){return x[0]===it[1];})[0];
+  var extra={'ua':'哇','ian':'烟'};
+  speak((s?s[1]:it[0])+'，'+(y?y[1]:(extra[it[1]]||it[1]))+'，'+it[3]);
+}
+renderLearn();
+</script>
+</body>
+</html>
