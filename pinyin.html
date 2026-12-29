@@ -52,7 +52,7 @@
 <div class="wrap">
   <div class="bunny">🐰🚂</div>
   <h1>拼音小火车</h1>
-  <div class="sub">声母 23 个 · 韵母 24 个，点一点就发音</div>
+  <div class="sub">声母 23 个 · 韵母 24 个 · 整体认读音节 16 个，点一点就发音</div>
   <div class="modes">
     <button class="mode m1" onclick="show('learn')">认一认<small>点卡片听发音</small></button>
     <button class="mode m2" onclick="startQuiz()">听一听<small>听声音选拼音</small></button>
@@ -77,6 +77,11 @@ var YUNMU=[
 ["ie","耶","叶子"],["üe","月","月亮"],["er","耳","耳朵"],["an","安","安全"],
 ["en","恩","摁"],["in","因","音乐"],["un","温","温暖"],["ün","晕","白云"],
 ["ang","昂","太阳"],["eng","鞥","台灯"],["ing","英","老鹰"],["ong","翁","时钟"]];
+var ZHENGTI=[
+["zhi","知","蜘蛛"],["chi","吃","吃饭"],["shi","师","老师"],["ri","日","日子"],
+["zi","资","写字"],["ci","雌","刺猬"],["si","丝","四季"],["yi","衣","衣服"],
+["wu","屋","五角星"],["yu","鱼","小鱼"],["ye","叶","叶子"],["yue","月","月亮"],
+["yuan","圆","花园"],["yin","音","音乐"],["yun","云","白云"],["ying","鹰","老鹰"]];
 // [声母, 韵母, 拼读, 汉字, emoji]
 var SPELL=[
 ["b","a","bā","八","8️⃣"],["m","a","mā","妈","👩"],["d","a","dà","大","🐘"],
@@ -125,21 +130,40 @@ function confetti(){
 function show(mode){
   if(mode==='learn') renderLearn();
 }
-function renderLearn(){
-  var list = tab==='s'?SHENGMU:YUNMU;
-  var h='<div class="tabs">'
-    +'<button class="tab'+(tab==='s'?' on':'')+'" onclick="tab=\'s\';renderLearn()">声母 23 个</button>'
-    +'<button class="tab'+(tab==='y'?' on':'')+'" onclick="tab=\'y\';renderLearn()">韵母 24 个</button></div>'
-    +'<div class="hint">点一张卡片，听它怎么读，再跟着读一遍</div><div class="grid">';
+function cards(list){
+  var h='<div class="grid">';
   list.forEach(function(it,i){
     h+='<button class="card c'+(i%6)+'" onclick="speak(\''+it[1]+'\')">'+it[0]
       +'<span class="ex">'+it[2]+'</span></button>';
   });
-  panel.innerHTML=h+'</div>';
+  return h+'</div>';
+}
+function groupTitle(t){return '<div style="font-weight:700;color:#e05a2b;margin:16px 0 8px;font-size:17px">'+t+'</div>';}
+function renderLearn(){
+  var h='<div class="tabs">'
+    +'<button class="tab'+(tab==='s'?' on':'')+'" onclick="tab=\'s\';renderLearn()">声母</button>'
+    +'<button class="tab'+(tab==='y'?' on':'')+'" onclick="tab=\'y\';renderLearn()">韵母</button>'
+    +'<button class="tab'+(tab==='z'?' on':'')+'" onclick="tab=\'z\';renderLearn()">整体认读</button></div>'
+    +'<div class="hint">点一张卡片，听它怎么读，再跟着读一遍</div>';
+  if(tab==='s'){
+    h+=cards(SHENGMU);
+    h+=groupTitle('分一分');
+    h+='<div class="hint" style="text-align:left">平舌音：z c s<br>翘舌音：zh ch sh r<br>鼻音：n　边音：l</div>';
+  }else if(tab==='y'){
+    h+=groupTitle('单韵母（6个）')+cards(YUNMU.slice(0,6));
+    h+=groupTitle('复韵母（8个）')+cards(YUNMU.slice(6,14));
+    h+=groupTitle('鼻韵母（9个）')+cards(YUNMU.slice(15,24));
+    h+=groupTitle('特殊韵母（1个）')+cards([YUNMU[14]]);
+    h+='<div class="hint" style="text-align:left;margin-top:12px">er 只能单独成音节，不与声母相拼</div>';
+  }else{
+    h+=cards(ZHENGTI);
+    h+='<div class="hint" style="text-align:left;margin-top:12px">整体认读音节不能拆开拼，要整个记住哦<br><br>口诀：zhi chi shi ri zi ci si，yi wu yu，ye yue yuan，yin yun ying</div>';
+  }
+  panel.innerHTML=h;
 }
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function startQuiz(){
-  quiz={n:0,score:0,ans:null,pool:shuffle(SHENGMU.concat(YUNMU).slice())};
+  quiz={n:0,score:0,ans:null,pool:shuffle(SHENGMU.concat(YUNMU).concat(ZHENGTI).slice())};
   nextQuiz();
 }
 function nextQuiz(){
@@ -153,7 +177,7 @@ function nextQuiz(){
   }
   quiz.ans=quiz.pool[quiz.n];
   var opts=[quiz.ans];
-  var rest=shuffle(SHENGMU.concat(YUNMU).filter(function(x){return x[0]!==quiz.ans[0];}));
+  var rest=shuffle(SHENGMU.concat(YUNMU).concat(ZHENGTI).filter(function(x){return x[0]!==quiz.ans[0];}));
   opts=shuffle(opts.concat(rest.slice(0,3)));
   var h='<div class="bar"><span>第 '+(quiz.n+1)+' / 10 站</span><span class="stars">'+'⭐'.repeat(quiz.score)+'</span></div>'
     +'<div class="hint">听一听，是哪个拼音？</div>'
